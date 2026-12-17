@@ -1,0 +1,72 @@
+name: Update data and deploy to GitHub Pages
+
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    # Hourly at minute 17 (UTC). Scheduled workflows only run
+    # from the default branch.
+    - cron: "17 * * * *"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Update data.json from ESPN
+        id: update
+        # If ESPN is unreachable, keep the last good data.json and
+        # still deploy the site instead of failing the whole run.
+        continue-on-error: true
+        run: python3 scripts/update_data.py
+
+      - name: Warn if the data update failed
+        if: steps.update.outcome == 'failure'
+        run: |
+          echo "::warning::Data update failed; deploying with the previous data.json."
+          echo "### ⚠️ Data update failed" >> "$GITHUB_STEP_SUMMARY"
+          echo "ESPN could not be reached or parsed. The site was deployed with the previous data.json." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit data.json if it changed
+        run: |
+          if git diff --quiet -- data.json; then
+            echo "data.json unchanged; nothing to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data.json
+            git commit -m "Update Barcelona tracker data"
+            git push
+          fi
+
+      - name: Prepare site artifact (site files only)
+        run: |
+          mkdir -p _site
+          cp index.html data.json .nojekyll _site/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
