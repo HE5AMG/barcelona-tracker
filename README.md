@@ -29,7 +29,7 @@ https://<username>.github.io/barcelona-tracker/
 
 ## فایل‌ها
 
-- `index.html` — خود صفحه (فونت IranSansDN داخل همین فایل جاسازی شده است)
+- `index.html` — خود صفحه (فونت وزیرمتن داخل همین فایل جاسازی شده است)
 - `data.json` — داده‌ی بازی‌ها و جدول‌ها که صفحه می‌خواند
 - `scripts/update_data.py` — اسکریپت گرفتن داده از ESPN (فقط با کتابخانه‌ی استاندارد پایتون)
 - `.github/workflows/update-and-deploy.yml` — به‌روزرسانی ساعتی و انتشار روی GitHub Pages
