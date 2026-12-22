@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-20T22:26:33Z",
+  "asOf": "2026-12-22T01:28:10Z",
   "nextMatch": {
     "id": "laliga-401882754",
     "competition": "لالیگا",
@@ -426,13 +426,13 @@
       "rank": 4,
       "team": "رئال بتیس",
       "teamEn": "Real Betis",
-      "played": 16,
+      "played": 17,
       "won": 9,
       "drawn": 4,
-      "lost": 3,
-      "goalsFor": 28,
-      "goalsAgainst": 23,
-      "goalDifference": 5,
+      "lost": 4,
+      "goalsFor": 29,
+      "goalsAgainst": 25,
+      "goalDifference": 4,
       "points": 31,
       "isBarcelona": false
     },
@@ -452,6 +452,20 @@
     },
     {
       "rank": 6,
+      "team": "اتلتیک بیلبائو",
+      "teamEn": "Athletic Club",
+      "played": 17,
+      "won": 7,
+      "drawn": 6,
+      "lost": 4,
+      "goalsFor": 28,
+      "goalsAgainst": 18,
+      "goalDifference": 10,
+      "points": 27,
+      "isBarcelona": false
+    },
+    {
+      "rank": 7,
       "team": "ویارئال",
       "teamEn": "Villarreal",
       "played": 17,
@@ -465,7 +479,7 @@
       "isBarcelona": false
     },
     {
-      "rank": 7,
+      "rank": 8,
       "team": "رئال سوسیداد",
       "teamEn": "Real Sociedad",
       "played": 18,
@@ -476,20 +490,6 @@
       "goalsAgainst": 37,
       "goalDifference": -9,
       "points": 25,
-      "isBarcelona": false
-    },
-    {
-      "rank": 8,
-      "team": "اتلتیک بیلبائو",
-      "teamEn": "Athletic Club",
-      "played": 16,
-      "won": 6,
-      "drawn": 6,
-      "lost": 4,
-      "goalsFor": 26,
-      "goalsAgainst": 17,
-      "goalDifference": 9,
-      "points": 24,
       "isBarcelona": false
     },
     {
