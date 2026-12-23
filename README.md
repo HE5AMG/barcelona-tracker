@@ -8,7 +8,7 @@ https://<username>.github.io/barcelona-tracker/
 
 ## به‌روزرسانی خودکار چطور کار می‌کند؟
 
-- یک GitHub Actions workflow (`.github/workflows/update-and-deploy.yml`) هر ساعت، دقیقه‌ی ۱۷ به وقت UTC، اجرا می‌شود.
+- یک GitHub Actions workflow (`.github/workflows/update-and-deploy.yml`) هر ساعت، دقیقه‌ی ۱۷ به وقت UTC، بیدار می‌شود، اما اسکریپت `scripts/update_gate.py` بر اساس بازی بعدی بارسلونا تصمیم می‌گیرد که به‌روزرسانی لازم است یا نه: فقط یک ساعت پیش از بازی بعدی و دو ساعت پس از شروع آن (برای نتیجه). بین بازی‌ها اجرا بدون هیچ تغییری تمام می‌شود؛ مثلاً اگر بازی بعدی هفت روز دیگر باشد، به‌روزرسانی بعدی هم همان روز بازی است.
 - اسکریپت `scripts/update_data.py` داده‌ی تازه را از ESPN می‌گیرد و `data.json` را بازنویسی می‌کند؛ فقط وقتی محتوای واقعی عوض شده باشد، تا کامیت اضافی ساخته نشود.
 - اگر `data.json` عوض شده باشد، همان workflow آن را کامیت می‌کند و بعد سایت را دوباره روی GitHub Pages منتشر می‌کند.
 - اگر ESPN در دسترس نباشد، آخرین داده‌ی سالم روی سایت می‌ماند و فقط در گزارش اجرای workflow هشدار ثبت می‌شود.
@@ -25,11 +25,11 @@ https://<username>.github.io/barcelona-tracker/
 2. همه‌ی فایل‌های این پوشه را داخل ریپو آپلود کنید؛ پوشه‌ی `.github` هم باید آپلود شود، وگرنه به‌روزرسانی خودکار و انتشار سایت کار نمی‌کند.
 3. در ریپو به **Settings > Pages** بروید و در بخش **Build and deployment** گزینه‌ی **Source** را روی **GitHub Actions** بگذارید.
 4. از تب **Actions**، workflow به نام **Update data and deploy to GitHub Pages** را یک بار دستی اجرا کنید (دکمه‌ی **Run workflow**).
-5. بعد از تمام شدن اجرا، سایت روی آدرس `https://<username>.github.io/barcelona-tracker/` در دسترس است و از آن به بعد هر ساعت خودش به‌روزرسانی می‌شود.
+5. بعد از تمام شدن اجرا، سایت روی آدرس `https://<username>.github.io/barcelona-tracker/` در دسترس است و از آن به بعد بر اساس بازی بعدی بارسلونا خودش به‌روزرسانی می‌شود.
 
 ## فایل‌ها
 
 - `index.html` — خود صفحه (فونت وزیرمتن داخل همین فایل جاسازی شده است)
 - `data.json` — داده‌ی بازی‌ها و جدول‌ها که صفحه می‌خواند
 - `scripts/update_data.py` — اسکریپت گرفتن داده از ESPN (فقط با کتابخانه‌ی استاندارد پایتون)
-- `.github/workflows/update-and-deploy.yml` — به‌روزرسانی ساعتی و انتشار روی GitHub Pages
+- `.github/workflows/update-and-deploy.yml` — به‌روزرسانی بر اساس بازی بعدی و انتشار روی GitHub Pages
