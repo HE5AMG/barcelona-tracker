@@ -84,7 +84,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-     steps:
+  steps:
       # Upload and deploy are separate jobs on purpose: deploying in
       # the same job as the upload intermittently fails with
       # "No artifacts named github-pages were found" because GitHub's
