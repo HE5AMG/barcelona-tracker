@@ -5,8 +5,10 @@ name: Update data and deploy to GitHub Pages
     branches: [main]
   workflow_dispatch:
   schedule:
-    # Hourly at minute 17 (UTC). Scheduled workflows only run
-    # from the default branch.
+    # Hourly trigger, but scripts/update_gate.py decides whether a
+    # refresh is actually due: scheduled runs only refresh one hour
+    # before Barcelona's next match and two hours after kickoff.
+    # Between matches they exit without touching the site.
     - cron: "17 * * * *"
 
 permissions:
@@ -19,30 +21,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-and-deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      due: ${{ steps.gate.outputs.due }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Decide whether a refresh is due
+        id: gate
+        run: python3 scripts/update_gate.py
+
       - name: Update data.json from ESPN
         id: update
+        if: steps.gate.outputs.due == 'true'
         # If ESPN is unreachable, keep the last good data.json and
         # still deploy the site instead of failing the whole run.
         continue-on-error: true
         run: python3 scripts/update_data.py
 
       - name: Warn if the data update failed
-        if: steps.update.outcome == 'failure'
+        if: steps.gate.outputs.due == 'true' && steps.update.outcome == 'failure'
         run: |
           echo "::warning::Data update failed; deploying with the previous data.json."
           echo "### ⚠️ Data update failed" >> "$GITHUB_STEP_SUMMARY"
           echo "ESPN could not be reached or parsed. The site was deployed with the previous data.json." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Commit data.json if it changed
+        if: steps.gate.outputs.due == 'true'
         run: |
           if git diff --quiet -- data.json; then
             echo "data.json unchanged; nothing to commit."
@@ -55,18 +62,42 @@ jobs:
           fi
 
       - name: Prepare site artifact (site files only)
+        if: steps.gate.outputs.due == 'true'
         run: |
           mkdir -p _site
           cp index.html data.json .nojekyll _site/
 
       - name: Configure GitHub Pages
+        if: steps.gate.outputs.due == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: steps.gate.outputs.due == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
+  deploy:
+    needs: build
+    if: needs.build.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+     steps:
+      # Upload and deploy are separate jobs on purpose: deploying in
+      # the same job as the upload intermittently fails with
+      # "No artifacts named github-pages were found" because GitHub's
+      # artifact listing lags the upload (actions/deploy-pages#451).
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+
+      - name: Deploy to GitHub Pages (retry)
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
